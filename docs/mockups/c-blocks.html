@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup C · Color blocks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#F0F4F5; --ink:#073B4C; --muted:rgba(7,59,76,.62); --sea:#06D6A0; --seaT:#047857; --mari:#FFC145; --mariT:#8A5A00; --coral:#F78C6B; --cer:#118AB2; --rasp:#EF476F; --mist:#CDD8DB; }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:"Instrument Sans",system-ui,sans-serif; color:var(--ink); background:#DCE4E6; width:1440px; font-size:15px; line-height:22px; }
+  .caption { padding:18px 32px; font:500 13px/18px "JetBrains Mono",monospace; color:var(--muted); letter-spacing:.04em; text-transform:uppercase; }
+  .frame { display:flex; width:1440px; min-height:900px; background:var(--bg); padding:16px; gap:16px; }
+  .av { display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:600; flex:none; }
+
+  .rail { width:208px; flex:none; background:#fff; border-radius:20px; padding:22px 14px; display:flex; flex-direction:column; gap:2px; }
+  .logo { display:flex; align-items:center; gap:10px; font-weight:700; font-size:19px; padding:0 10px 22px; }
+  .logo span { display:grid; grid-template-columns:repeat(2,11px); gap:3px; }
+  .logo span i { width:11px; height:11px; border-radius:3px; }
+  .nav { display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:12px; font-weight:500; color:var(--muted); }
+  .nav.on { background:var(--mari); color:var(--ink); font-weight:600; }
+  .nav .badge { margin-left:auto; background:var(--rasp); color:#fff; font:600 11px/19px "JetBrains Mono"; padding:0 7px; border-radius:10px; }
+  .me { margin-top:auto; display:flex; align-items:center; gap:10px; padding:10px; background:var(--bg); border-radius:14px; font-weight:600; font-size:14px; }
+  .me small { display:block; font-weight:400; color:var(--cer); font-size:12px; line-height:14px; }
+
+  .main { flex:1; min-width:0; padding:10px 8px 24px; }
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+  h1 { font-size:30px; line-height:38px; font-weight:700; letter-spacing:-.02em; }
+  .sub { font:italic 19px/24px "Instrument Serif"; color:var(--muted); }
+  .seg { display:flex; background:#fff; border-radius:12px; padding:4px; font-size:13px; font-weight:500; }
+  .seg span { padding:6px 12px; border-radius:9px; color:var(--muted); }
+  .seg span.on { background:var(--ink); color:#fff; }
+
+  .grid { display:grid; grid-template-columns:repeat(12,1fr); gap:16px; }
+  .tile { border-radius:20px; padding:20px 22px; position:relative; overflow:hidden; min-height:150px; }
+  .tile .lab { font-weight:600; font-size:14px; }
+  .tile .val { font:700 44px/52px "JetBrains Mono"; letter-spacing:-.03em; margin-top:10px; }
+  .tile .note { font-size:13px; font-weight:500; opacity:.85; }
+  .tile svg.bg { position:absolute; right:-10px; bottom:-14px; opacity:.16; }
+  .panel { background:#fff; border-radius:20px; padding:20px 22px; }
+  .panel h2 { font-size:16px; font-weight:600; display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .panel h2 span { font-size:12.5px; font-weight:500; color:var(--muted); }
+  .tick { font:400 11px "JetBrains Mono"; fill:var(--muted); }
+  .dl { font:600 12px "JetBrains Mono"; fill:var(--ink); }
+
+  .vbars { display:flex; gap:10px; align-items:flex-end; height:210px; }
+  .vb { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; height:100%; justify-content:flex-end; }
+  .vb .b { width:100%; border-radius:12px 12px 6px 6px; display:flex; flex-direction:column; align-items:center; padding-top:8px; font:700 18px "JetBrains Mono"; }
+  .vb .b small { font:500 11px "JetBrains Mono"; opacity:.85; }
+  .vb .n { font-size:12.5px; font-weight:500; }
+
+  .chorebars { display:flex; flex-direction:column; gap:12px; }
+  .cb-row { display:grid; grid-template-columns:26px 50px 1fr; gap:10px; align-items:center; font-size:14px; font-weight:500; }
+  .cb-bar { display:flex; height:28px; border-radius:8px; overflow:hidden; gap:2px; }
+  .cb-bar span { display:flex; align-items:center; justify-content:center; font:600 12px "JetBrains Mono"; }
+  .legend { display:flex; gap:8px; align-items:center; font-size:12px; color:var(--muted); }
+  .legend i { width:10px; height:10px; border-radius:3px; display:inline-block; margin-left:8px; }
+
+  .fu { display:grid; grid-template-columns:24px 1fr auto; gap:12px; align-items:center; padding:9px 0; }
+  .fu + .fu { box-shadow:0 -1px 0 #EEF2F3; }
+  .tickbtn { width:22px; height:22px; border-radius:7px; box-shadow:inset 0 0 0 2px rgba(7,59,76,.25); }
+  .fu .t { font-weight:500; font-size:14px; line-height:20px; }
+  .fu .s { font-size:12.5px; color:var(--muted); display:flex; align-items:center; gap:6px; }
+  .tag { font:600 11.5px/20px "JetBrains Mono"; padding:0 8px; border-radius:6px; background:var(--bg); white-space:nowrap; }
+  .tag.od { background:var(--rasp); color:#fff; }
+
+  /* pipeline */
+  .tot { display:flex; gap:10px; }
+  .tot div { background:#fff; border-radius:14px; padding:8px 16px; font-size:12.5px; color:var(--muted); font-weight:500; }
+  .tot b { display:block; font:700 18px/24px "JetBrains Mono"; color:var(--ink); }
+  .tot .btn { background:var(--ink); color:#fff; display:flex; align-items:center; font-weight:600; font-size:14px; }
+  .board { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; align-items:start; }
+  .col { border-radius:20px; padding:10px; display:flex; flex-direction:column; gap:8px; }
+  .ch { border-radius:14px; padding:12px 14px; }
+  .ch .n { display:flex; justify-content:space-between; align-items:center; font-weight:700; font-size:15px; }
+  .ch .n b { font:700 20px "JetBrains Mono"; }
+  .ch .m { font:500 11.5px/16px "JetBrains Mono"; margin-top:6px; opacity:.85; }
+  .card { background:#fff; border-radius:14px; padding:12px 13px; }
+  .card .cn { font-weight:600; font-size:14px; line-height:19px; }
+  .card .cp { font-size:12px; color:var(--muted); }
+  .card .money { margin-top:10px; display:grid; grid-template-columns:1fr 1fr; gap:4px; }
+  .card .money div { background:var(--bg); border-radius:8px; padding:4px 8px; font-size:10.5px; color:var(--muted); line-height:14px; }
+  .card .money b { display:block; font:600 12.5px/18px "JetBrains Mono"; color:var(--ink); }
+  .card .money .o { background:#FDE7EC; }
+  .card .money .o b { color:#B71E43; }
+  .card .cf { display:flex; gap:6px; justify-content:space-between; align-items:center; margin-top:10px; font:500 11.5px "JetBrains Mono"; color:var(--muted); }
+  .card .flag { white-space:nowrap; background:var(--rasp); color:#fff; font:600 11px/18px "Instrument Sans"; padding:0 8px; border-radius:9px; }
+  .card.drag { box-shadow:0 16px 30px rgba(7,59,76,.22); transform:rotate(-2deg) scale(1.02); }
+  .ghost { height:62px; border-radius:14px; background:rgba(255,255,255,.55); }
+  .add { font-size:13px; font-weight:600; padding:8px 6px; text-align:center; border-radius:12px; background:rgba(255,255,255,.5); }
+</style>
+</head>
+<body>
+<div class="caption">Mockup C · Color blocks · Dashboard</div>
+<div class="frame">
+  <aside class="rail" id="rail1"></aside>
+  <main class="main">
+    <div class="top">
+      <div><div class="sub">Sunday, 20 December</div><h1>Dashboard</h1></div>
+      <div class="seg"><span class="on">This year</span><span>Last 6 months</span></div>
+    </div>
+    <div class="grid">
+      <div class="tile" style="grid-column:span 3;background:var(--sea)" id="t1"></div>
+      <div class="tile" style="grid-column:span 3;background:var(--mari)" id="t2"></div>
+      <div class="tile" style="grid-column:span 3;background:var(--coral)" id="t3"></div>
+      <div class="tile" style="grid-column:span 3;background:var(--rasp);color:#fff" id="t4"></div>
+
+      <div class="panel" style="grid-column:span 7"><h2>Cost of projects finished <span>by finish month</span></h2><div id="line"></div></div>
+      <div class="panel" style="grid-column:span 5"><h2>Pipeline <span>projects · budget</span></h2><div class="vbars" id="vbars"></div></div>
+
+      <div class="panel" style="grid-column:span 4"><h2>Projects finished <span>by month</span></h2><div id="bars"></div></div>
+      <div class="panel" style="grid-column:span 4"><h2>Chores this week <span>Mon to Sun</span></h2><div id="chores"></div></div>
+      <div class="panel" style="grid-column:span 4"><h2>Follow-ups <span>everyone</span></h2><div id="fu"></div></div>
+      <div class="panel" style="grid-column:span 4"><h2>Over budget <span>open projects</span></h2><div id="ob"></div></div>
+      <div class="panel" style="grid-column:span 8"><h2>Recent activity <span>latest from the household</span></h2><div id="act" style="display:grid;grid-template-columns:1fr 1fr;column-gap:28px"></div></div>
+    </div>
+  </main>
+</div>
+
+<div class="caption">Mockup C · Color blocks · Pipeline</div>
+<div class="frame">
+  <aside class="rail" id="rail2"></aside>
+  <main class="main">
+    <div class="top">
+      <div><div class="sub">14 open projects</div><h1>Pipeline</h1></div>
+      <div class="tot"><div>Open budget<b>€41,950</b></div><div>Actual cost<b>€18,980</b></div><div class="btn">+ Add project</div></div>
+    </div>
+    <div class="board" id="board"></div>
+  </main>
+</div>
+
+<script src="shared.js"></script>
+<script>
+const K = DATA.kpis;
+const rail = (active) => `<div class="logo"><span><i style="background:var(--sea)"></i><i style="background:var(--mari)"></i><i style="background:var(--coral)"></i><i style="background:var(--cer)"></i></span>Accountable</div>` +
+  NAV.map((n, i) => `<div class="nav ${i === active ? "on" : ""}">${navIcon(i)}${n[0]}${i === 0 ? '<span class="badge">5</span>' : ""}</div>`).join("") +
+  `<div class="me">${avatar(1, 34)}<div>Laura<small>Switch person</small></div></div>`;
+rail1.innerHTML = rail(1); rail2.innerHTML = rail(4);
+
+const bgIcon = (i) => `<svg class="bg" width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">${NAV[i][1]}</svg>`;
+t1.innerHTML = `<div class="lab">Open projects</div><div class="val">${K.openCount}</div><div class="note">${eur(K.openBudget)} budgeted</div>${bgIcon(3)}`;
+t2.innerHTML = `<div class="lab">Spent on projects under way</div><div class="val">${eurK(K.underWaySpent)}</div><div class="note">of ${eur(K.underWayBudget)} budget</div>${bgIcon(4)}`;
+t3.innerHTML = `<div class="lab">Over budget</div><div class="val">${K.overCount}</div><div class="note">Over by ${eur(K.overBy)} in total</div>${bgIcon(1)}`;
+t4.innerHTML = `<div class="lab">Overdue</div><div class="val">${K.overdueChores + K.overdueFollowUps}</div><div class="note">${K.overdueChores} chores, ${K.overdueFollowUps} follow-ups</div>${bgIcon(2)}`;
+
+line.innerHTML = lineChart(DATA.costFinished, DATA.months, { w: line.clientWidth, h: 230, color: C.cer });
+bars.innerHTML = barChart(DATA.projectsFinished, DATA.months.map(m => m[0]), { w: bars.clientWidth, h: 200, color: C.ink });
+const vmax = Math.max(...DATA.stages.slice(0, 5).map(s => s.budget));
+vbars.innerHTML = DATA.stages.slice(0, 5).map(s => `<div class="vb"><div class="b" style="height:${22 + 66 * s.budget / vmax}%;background:${s.color};color:${s.text}">${s.count}<small>${eurK(s.budget)}</small></div><div class="n">${s.name}</div></div>`).join("");
+chores.innerHTML = choreBars();
+fu.innerHTML = DATA.followUps.slice(0, 5).map(f => `<div class="fu"><span class="tickbtn"></span><div><div class="t">${f.text}</div><div class="s">${avatar(f.who, 18)}${DATA.members[f.who].name}</div></div><span class="tag ${f.overdue ? "od" : ""}">${f.when.replace(" overdue", " late")}</span></div>`).join("");
+
+ob.innerHTML = DATA.overBudget.map(o => `<div class="fu" style="grid-template-columns:1fr auto"><div class="t">${o.name}</div><span class="tag od">+${eur(o.by)}</span></div>`).join("") + `<div style="font-size:13px;color:var(--muted);margin-top:8px">Total overspend <b style="font-family:JetBrains Mono;color:var(--ink)">${eur(K.overBy)}</b></div>`;
+act.innerHTML = DATA.activity.map(a => `<div class="fu" style="grid-template-columns:28px 1fr">${avatar(a.who, 28)}<div><div class="t" style="font-weight:400">${a.text}</div><div class="s">${DATA.members[a.who].name} · ${a.when}</div></div></div>`).join("");
+const tint = { "Idea": "#D4F8EC", "Quoted": "#FFF0D0", "Planned": "#FDE3DA", "In progress": "#D6EAF2", "Done": "#D9E3E6", "Dropped": "#E6ECEE" };
+board.innerHTML = DATA.stages.map(s => {
+  const cards = DATA.cards[s.name].map((c, i) => {
+    const drag = s.name === "Idea" && i === 1;
+    return `<div class="card ${drag ? "drag" : ""}"><div class="cn">${c.name}</div><div class="cp">${c.provider || "No provider"}</div>
+    <div class="money"><div>Budget<b>${eur(c.budget)}</b></div><div class="${c.over ? "o" : ""}">Spent<b>${c.actual ? eur(c.actual) : "€0"}</b></div></div>
+    <div class="cf">${avatar(c.owner, 22)}${c.late ? '<span class="flag">Late</span>' : ""}${c.over && !c.late ? '<span class="flag">Over budget</span>' : ""}<span style="${c.late ? "color:#B71E43;font-weight:600" : ""}">${c.date || "—"}</span></div></div>` + (drag ? '<div class="ghost"></div>' : "");
+  }).join("");
+  const extra = s.count - DATA.cards[s.name].length;
+  return `<div class="col" style="background:${tint[s.name]}"><div class="ch" style="background:${s.color};color:${s.text}"><div class="n">${s.name}<b>${s.count}</b></div><div class="m">${eur(s.budget)} budget<br>${eur(s.actual)} spent</div></div>${cards}${extra > 0 ? `<div class="add" style="font-weight:500;color:var(--muted)">${extra} more</div>` : ""}<div class="add">+ Add</div></div>`;
+}).join("");
+</script>
+</body>
+</html>

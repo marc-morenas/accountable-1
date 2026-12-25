@@ -7,13 +7,13 @@ This spec turns `docs/intent.md` into requirements and a design for the househol
 Each concern has a proposed answer, and the spec below follows that answer. Change any you disagree with and the spec gets updated to match.
 
 1. **Nobody on the Wi-Fi needs a password.** With no sign-in, anyone on the home network, guests included, can see, change and delete everything, and can pretend to be any member. *Proposed:* accept this for the MVP, as the intent does, and say so in the run instructions. The backend listens only on the computer itself, and only the frontend is open to the network.
-2. **Monthly spend can't be worked out from the data.** The intent asks for "money actually spent month by month", but a project has only one actual-cost total, with no date for each payment. *Proposed:* the line chart shows the actual cost of projects finished each month, dated by their finish date, and is labelled that way. Spending by date needs dated cost entries, which belong with bills in a later intent.
+2. **Monthly spend can't be worked out from the data.** *Settled:* the dashboard shows no financial information (R7), so the monthly cost chart is gone. Spending by date would need dated cost entries, which belong with bills in a later intent.
 3. **Missed chores pile up.** A daily chore nobody ticks for two weeks leaves 14 overdue occurrences. *Proposed:* My day shows one row per chore, with a count such as "3 overdue". Ticking it marks every outstanding occurrence up to today as done, each counted as late. Each occurrence's history is still kept.
 4. **What counts as "today".** *Proposed:* the local date of the computer that runs Accountable. All dates are calendar dates with no time zone, and the server works out what's due and what's overdue.
 5. **Monthly chores on the 29th to 31st.** *Proposed:* in shorter months they fall on the last day of the month.
 6. **Changing a chore's schedule.** *Proposed:* a new repeat or start date applies from today. Overdue occurrences under the old schedule are cleared, and finished ones stay in the history. Reassigning a chore moves its overdue occurrences to the new person.
 7. **Deleting a household member.** Projects need an owner and chores need an assignee. *Proposed:* the delete dialog asks which member takes over their projects, chores and open follow-ups. Activities they logged stay, marked "Former member". You can't delete the last member. If you delete yourself, you go back to choosing who you are.
-8. **Finish date when a project is done.** The intent has one "target or actual finish date" field. *Proposed:* moving a project to Done sets its finish date to today, unless the date is already today or earlier. This keeps the "projects finished per month" chart honest.
+8. **Finish date when a project is done.** *Settled:* a project keeps two dates, a target date and an actual finish date (decided by Marco, 25 December 2026). This replaces the single "target or actual finish date" in `docs/intent.md`. Moving a project to Done sets the finish date to today and leaves the target date alone, so the app can say whether it finished on time. The rules are in R4.
 9. **Two people editing at once.** Changes show up for others only when they refresh, and the last save wins. Two people reordering the same pipeline column at once can see different orders until they refresh. *Proposed:* accept this for the MVP. There are no live updates and no conflict warnings.
 10. **Phones on the home network.** Phone layouts are out of scope, but family members will open it on their phones. *Proposed:* no phone layout, but pages stay usable on a narrow screen, with nothing cut off and side scrolling where needed. My day in particular should work on a phone.
 11. **Scope.** Chores, My day and network sharing add a lot to a CRM-sized MVP. *Proposed:* keep everything as the intent says. If the build has to shrink, Chores goes first and My day keeps only follow-ups.
@@ -90,11 +90,15 @@ A person's type can't be changed after they're created. Members are always peopl
 | position | a number for the order within its pipeline column (R9) |
 | budget_cents | required, 0 or more |
 | actual_cost_cents | required, 0 or more, defaults to 0 |
-| finish_date | optional: the target date while open, the actual date once Done |
+| target_date | optional: when the project should be finished; kept once it's Done |
+| finish_date | the day it was actually finished. Done projects always have one and no other stage does; it can't be in the future |
 | notes | optional |
 
 - **Open** means any stage except Done and Dropped.
-- **Late** means open, with a finish date before today.
+- **Late** means open, with a target date before today.
+- **Finished on time** means Done, with a finish date on or before the target date. **Finished late** means Done, with a finish date after it. A Done project without a target date is neither.
+- When a project becomes Done, by a drag, an edit or being added at that stage, its finish date is set to today. It can be changed in the form, for a project marked Done some days after it was finished.
+- When a project leaves Done, its finish date is cleared. Its target date stays, so it shows as Late if that date has passed.
 - **Over budget** means a budget above 0 and an actual cost above it. Done projects can be over budget too.
 
 **Chore**
@@ -158,20 +162,24 @@ For the current member, worked out on the server (`GET /api/my-day`):
 
 ### R7. Dashboard
 
-All figures come from one endpoint (`GET /api/dashboard`) and match the data exactly.
+The dashboard answers two questions for the whole household: what's on time, and what's due. It covers chores and projects, and shows **no financial information**: no budgets, costs, spending, overspend or Over budget badges. Money stays on the Projects table, the Pipeline, and the project and provider pages. This replaces the money figures and charts that `docs/intent.md` asks for on the dashboard, including the line chart in its success criterion 10 (decided by Marco, 25 December 2026). Text a member typed, such as a note that mentions a price, is shown as written.
+
+All figures come from one endpoint (`GET /api/dashboard`), which returns no money fields, and match the data exactly.
 
 | Block | Content |
 |---|---|
-| Key figures (4 tiles) | Open projects (count and total budget) · Spent on projects under way (actual cost against budget for In progress projects) · Over budget (count, total overspend) · Overdue (overdue chores plus overdue follow-ups, household-wide) |
-| Line chart | Actual cost of projects finished each month, last 12 months (concern 2) |
-| Bar chart | Projects finished each month, last 12 months |
-| Pipeline funnel | For each stage from Idea to Done: number of projects and total budget, in stage colors |
-| Chores this week | For each member, chores due this week up to today: done on time, done late, still overdue, as stacked horizontal bars in green, amber and raspberry, grouped by assignee (concern 12) |
-| Over-budget projects | Up to 5, by overspend, linked |
+| Key figures (4 tiles) | Chores due today (not done yet) · Overdue chores (count, and how overdue the oldest is) · Projects on time (count, out of all open projects, and how many have no date) · Late projects (count) |
+| Chores due | Everyone's overdue chores, then those due today and not done. One row per chore, oldest first: name, assignee, how it repeats, how overdue, with a tick (R5) |
+| Projects due | A bar splitting open projects into on time, late and no date. Then late projects, then those due in the next 30 days, soonest first: name, owner, provider, stage, target date and days late or left, linked |
+| Chores this week | For each member, chores due this week up to today: done on time, done late, still overdue, as stacked horizontal bars in green, amber and raspberry, grouped by assignee (concern 12), with the household's total done on time |
+| Projects by stage | Number of projects at each stage from Idea to Done, in stage colors |
 | Follow-ups | Overdue and the next 7 days, for everyone, each showing who it's for, with a tick to mark done |
+| Projects finished | Stacked bar chart of projects finished each month, by finish date, last 12 months: finished on time, finished late, no target date |
 | Recent activity | The latest 10 activities and chore ticks, with who did them and when, linked |
 
-The week runs Monday to Sunday. The charts show months with nothing in them as zero. All money is shown with €.
+- A project is **on time** if it's open and its target date is today or later. **Late** is defined in R4. Open projects without a target date are counted separately, as neither.
+- The tiles and Projects due cover open projects only. Done projects appear in Projects finished, as finished on time or finished late (R4).
+- The week runs Monday to Sunday. The chart shows months with nothing in them as zero.
 
 ### R8. Tables
 
@@ -186,7 +194,7 @@ Every table (Chores, Projects, Providers, People) has:
 
 | Table | Columns | Default sort | Extras |
 |---|---|---|---|
-| Projects | Name, Stage, Owner, Provider, Budget, Actual cost, Finish date | Finish date | Stage filter; Late and Over budget badges |
+| Projects | Name, Stage, Owner, Provider, Budget, Actual cost, Target date, Finished | Target date | Stage filter; Late and Over budget badges |
 | Chores | Name, Assignee, Repeats, Next due, Last done | Next due | Assignee filter; overdue count badge |
 | Providers | Name, Trade, Phone, Website, Contacts, Projects | Name | Trade filter |
 | People | Name, Type, Provider, Job title, Email, Phone | Name | Type filter: All, Household, Provider contacts |
@@ -197,12 +205,12 @@ Repeats are written in plain words: "Every day", "Weekly on Mon, Thu", "Monthly 
 
 - Six columns: Idea, Quoted, Planned, In progress, Done, Dropped. Each column header shows the stage, the count, the total budget and the total actual cost.
 - At the top: the open projects' count, total budget and total actual cost.
-- A card shows the name, the owner's avatar, the provider, the budget and actual cost, the finish date, and Late and Over budget badges.
+- A card shows the name, the owner's avatar, the provider, the budget and actual cost, the target date (the finish date once Done), and Late and Over budget badges.
 - Drag a card to any place in any column, or to a new place in its own column. It stays exactly where it was dropped:
   - The new `position` is set between its neighbours and saved with one `PATCH /api/projects/:id/move {stage, position}`.
   - If positions get too close together, the server renumbers that column.
 - When a card moves, the board updates the totals straight away, without waiting for the server. If the save fails, the card goes back and an error toast shows.
-- A stage change records a stage activity (R4) and applies the finish-date rule (concern 8).
+- A stage change records a stage activity (R4) and applies the finish-date rules (R4).
 - Each column has **+ Add project**, which opens the form with that stage chosen and puts the new card at the bottom of the column.
 - Clicking a card opens the project page.
 - Dragging works with a mouse and with the keyboard.
@@ -211,7 +219,7 @@ Repeats are written in plain words: "Every day", "Weekly on Mon, Thu", "Monthly 
 
 | Page | Shows |
 |---|---|
-| Project | All fields, stage chip, budget-against-actual bar, Late and Over budget badges; provider and contact links; timeline; Log activity |
+| Project | All fields, stage chip, budget-against-actual bar, Late and Over budget badges, and once Done, how it compares with the target ("Finished on time", "Finished 10 days late"); provider and contact links; timeline; Log activity |
 | Chore | Schedule in plain words, assignee, next 5 due dates, overdue count with **Tick**; history (due date, done at, by whom, on time or late), newest first, with undo |
 | Provider | Fields, website link; its contacts; its projects with stage and money |
 | Person (contact) | Fields, provider link; projects where they're the main contact; timeline; Log activity |
@@ -276,7 +284,8 @@ Seeded relative to today:
   - 2 Dropped
   - at least 2 Late
   - at least 3 open and over budget
-  - finish dates spread across the next 4 months
+  - among the Done projects, some finished on time and at least 2 finished late
+  - target dates for open projects spread across the next 4 months, apart from the late ones
   - budgets from €80 to €18,000
 - **Chores:** about 14, spread across all 4 members and all three repeat kinds (such as dishes daily, bins on Mon and Thu, change the sheets weekly, pay pocket money monthly). Four weeks of history, mostly on time, some late, and a few overdue now, at least one for each member.
 - **Activities:** about 60 on people and projects, logged by all members. They include stage entries that match each project's history, and follow-ups: about 5 overdue, 6 in the next week and 8 already done, shared across all members.
@@ -293,7 +302,9 @@ Seeded relative to today:
 
 ### Approach
 
-Light mode, for laptop and desktop screens, following the `brand` skill. The feel is calm, organised and grown-up, sharp enough for the adults and friendly enough for the children. My day is the heart of the app: big, clear targets and quick wins. The dashboard is the showpiece. The three mockups decide the final direction within the system below.
+Light mode, for laptop and desktop screens, following the `brand` skill. The feel is calm, organised and grown-up, sharp enough for the adults and friendly enough for the children. My day is the heart of the app: big, clear targets and quick wins. The dashboard is the showpiece.
+
+The chosen direction is **mockup A, Midnight sidebar** (`docs/mockups/a-midnight.html`). Mockups B and C are kept for reference only, and their dashboards still show the earlier money blocks.
 
 ### Layout
 
@@ -334,7 +345,7 @@ Darkened text values must be checked for 4.5:1 contrast against white before use
 
 Raspberry is kept for alerts and never used for a stage. Stage chips are filled pills in the stage color, with the brand's text color for it.
 
-**Members:** avatars and member series use the member's color (R2). **Chore stats:** on time Sea Green, late Marigold, overdue Raspberry. **Money charts:** Cerulean line with a soft fill below (the one gradient allowed), and Sea Green bars.
+**Members:** avatars and member series use the member's color (R2). **Chore stats:** on time Sea Green, late Marigold, overdue Raspberry. **Project status:** on time Sea Green, late Raspberry, no date Sea Mist. **Projects finished:** on time Sea Green, late Marigold, no target date Sea Mist, as for chores done late.
 
 ### Type
 
@@ -377,11 +388,11 @@ Raspberry is kept for alerts and never used for a stage. Stage chips are filled 
 **Dashboard.** A 12-column grid:
 
 - Row 1: four key-figure tiles.
-- Row 2: the line chart (8 columns) and the pipeline funnel (4 columns).
-- Row 3: the bar chart (6), chores this week (6).
-- Row 4: follow-ups (4), over-budget projects (4), recent activity (4).
-- Charts have direct labels where they fit, light gridlines, tooltips with € values, and no chart borders.
-- The funnel is a horizontal stepped funnel or bar-per-stage in stage colors, with count and budget labels.
+- Row 2: chores due (6 columns) and projects due (6). These lists are the main content.
+- Row 3: chores this week (6), projects by stage (6).
+- Row 4: follow-ups (4), projects finished (4), recent activity (4).
+- Charts have direct labels where they fit, light gridlines, tooltips with counts, and no chart borders.
+- Projects by stage is one horizontal bar per stage in stage colors, with count labels.
 
 **Pipeline.**
 
@@ -391,7 +402,7 @@ Raspberry is kept for alerts and never used for a stage. Stage chips are filled 
   - the name in semibold
   - the provider in muted text
   - a row with the budget and actual cost in mono, plus a thin budget-used bar (Sea Green, or Raspberry past 100%)
-  - a footer with the finish date and the owner avatar
+  - a footer with the target date (the finish date once Done) and the owner avatar
 - A dragged card lifts with a shadow, and a placeholder shows where it'll land. Done and Dropped columns are slightly muted.
 
 **Tables.** The page title with the count, a toolbar (search on the left, filters, Add on the right), and the table panel below.
@@ -421,5 +432,5 @@ Money is always shown with €.
 | 7. Timelines, follow-ups on My day and dashboard | R4, R6, R7, R10 |
 | 8. Dashboard matches data | R7, tests against seeded and changed data |
 | 9. Two browsers, own names | R2, R13; an end-to-end test with two browser contexts |
-| 10. Brand, stunning dashboard | Design |
+| 10. Brand, stunning dashboard | Design; no line chart, because it only showed money (R7) |
 | 11. Used end to end in a real browser, clean console | R15; a manual pass plus Playwright with a console-error check |
