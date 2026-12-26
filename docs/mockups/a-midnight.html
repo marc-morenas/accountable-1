@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup A · Midnight sidebar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#F0F4F5; --ink:#073B4C; --muted:rgba(7,59,76,.62); --sea:#06D6A0; --seaT:#047857; --mari:#FFC145; --mariT:#8A5A00; --coral:#F78C6B; --cer:#118AB2; --rasp:#EF476F; --mist:#CDD8DB; }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:"Instrument Sans",system-ui,sans-serif; color:var(--ink); background:#DCE4E6; width:1440px; font-size:15px; line-height:22px; }
+  .caption { padding:18px 32px; font:500 13px/18px "JetBrains Mono",monospace; color:var(--muted); letter-spacing:.04em; text-transform:uppercase; }
+  .frame { display:flex; width:1440px; min-height:900px; background:var(--bg); }
+  .mono { font-family:"JetBrains Mono",monospace; font-variant-numeric:tabular-nums; }
+  .av { display:inline-flex; align-items:center; justify-content:center; border-radius:50%; font-weight:600; flex:none; font-family:"Instrument Sans"; }
+
+  /* sidebar */
+  .side { width:240px; flex:none; background:var(--ink); color:var(--mist); padding:24px 16px; display:flex; flex-direction:column; gap:4px; }
+  .brand { font-weight:700; font-size:21px; color:#fff; padding:4px 12px 24px; letter-spacing:-.01em; display:flex; align-items:center; gap:10px; }
+  .brand b { width:26px; height:26px; border-radius:8px; background:var(--sea); display:inline-block; position:relative; }
+  .brand b::after { content:""; position:absolute; left:7px; top:6px; width:10px; height:6px; border-left:2.5px solid var(--ink); border-bottom:2.5px solid var(--ink); transform:rotate(-45deg); }
+  .nav { display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:10px; font-weight:500; }
+  .nav.on { background:var(--sea); color:var(--ink); }
+  .nav .badge { margin-left:auto; background:var(--rasp); color:#fff; font:600 12px/20px "JetBrains Mono"; padding:0 7px; border-radius:10px; }
+  .side .foot { margin-top:auto; font-size:13px; padding:12px; opacity:.7; }
+
+  .main { flex:1; padding:24px 32px 40px; min-width:0; }
+  .top { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
+  h1 { font-size:28px; line-height:36px; font-weight:600; letter-spacing:-.01em; }
+  .sub { color:var(--muted); font-size:14px; }
+  .who { display:flex; align-items:center; gap:10px; background:#fff; padding:6px 8px 6px 6px; border-radius:24px; font-weight:500; }
+  .who a { font-size:13px; color:var(--cer); padding:0 8px; }
+
+  .grid { display:grid; grid-template-columns:repeat(12,1fr); gap:20px; }
+  .panel { background:#fff; border-radius:16px; padding:20px 22px; box-shadow:0 1px 2px rgba(7,59,76,.04); }
+  .panel h2 { font-size:16px; line-height:24px; font-weight:600; display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; }
+  .panel h2 span { font-weight:400; font-size:13px; color:var(--muted); }
+  .kpi .lab { font-size:13px; font-weight:500; color:var(--muted); }
+  .kpi .val { font:600 32px/40px "JetBrains Mono"; margin:6px 0 4px; letter-spacing:-.02em; }
+  .kpi .note { font-size:13px; color:var(--muted); }
+  .kpi.alert .val { color:var(--rasp); }
+  .tick { font:400 11px "JetBrains Mono"; fill:var(--muted); }
+  .dl { font:600 12px "JetBrains Mono"; fill:var(--ink); }
+
+  .funnel { display:flex; flex-direction:column; gap:10px; }
+  .fr { display:grid; grid-template-columns:92px 1fr; align-items:center; gap:10px; font-size:13px; }
+  .fr .bar { height:30px; border-radius:8px; display:flex; align-items:center; justify-content:space-between; padding:0 10px; font:600 12px "JetBrains Mono"; min-width:110px; }
+
+  .chorebars { display:flex; flex-direction:column; gap:12px; }
+  .cb-row { display:grid; grid-template-columns:26px 56px 1fr; gap:10px; align-items:center; font-size:14px; }
+  .cb-track { height:26px; }
+  .cb-bar { display:flex; height:26px; border-radius:8px; overflow:hidden; gap:2px; }
+  .cb-bar span { display:flex; align-items:center; justify-content:center; font:600 12px "JetBrains Mono"; }
+  .legend { display:flex; gap:8px; align-items:center; font-size:12px; color:var(--muted); margin-top:4px; }
+  .legend i { width:10px; height:10px; border-radius:3px; display:inline-block; margin-left:8px; }
+
+  .list { display:flex; flex-direction:column; }
+  .li { display:flex; gap:12px; align-items:flex-start; padding:10px 0; }
+  .li + .li { box-shadow:0 -1px 0 #EEF2F3; }
+  .tickbtn { width:22px; height:22px; border-radius:50%; border:2px solid rgba(7,59,76,.28); flex:none; margin-top:1px; }
+  .li .t { font-weight:500; font-size:14px; line-height:20px; }
+  .li .s { font-size:12.5px; color:var(--muted); display:flex; gap:6px; align-items:center; }
+  .li .when { margin-left:auto; font:500 12px "JetBrains Mono"; white-space:nowrap; color:var(--muted); }
+  .li .when.od { color:#C9254D; }
+  .ic { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:11px; font:600 11.5px/18px "Instrument Sans"; }
+  .pill.r { background:var(--rasp); color:#fff; }
+  .gh { font-size:13px; line-height:18px; font-weight:600; color:var(--muted); margin-top:14px; }
+  .cb-bar + .legend { margin-top:8px; }
+  #cdue .gh:first-child { margin-top:0; }
+  .li .stage { margin-left:auto; }
+  .li .when.due { margin-left:0; width:92px; text-align:right; line-height:18px; }
+
+  /* pipeline */
+  .sum { display:flex; gap:28px; align-items:center; background:#fff; border-radius:16px; padding:14px 22px; margin-bottom:20px; }
+  .sum div { font-size:13px; color:var(--muted); }
+  .sum b { display:block; font:600 20px/28px "JetBrains Mono"; color:var(--ink); }
+  .btn { margin-left:auto; background:var(--sea); color:var(--ink); font-weight:600; padding:10px 16px; border-radius:10px; }
+  .board { display:grid; grid-template-columns:repeat(6,1fr); gap:14px; align-items:start; }
+  .col { background:#E5ECEE; border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:10px; }
+  .col.muted { opacity:.78; }
+  .ch { padding:4px 4px 6px; }
+  .ch .n { display:flex; align-items:center; gap:8px; font-weight:600; font-size:14px; }
+  .ch .n i { width:10px; height:10px; border-radius:50%; }
+  .ch .n em { font:500 12px "JetBrains Mono"; font-style:normal; color:var(--muted); margin-left:auto; background:#fff; border-radius:9px; padding:0 7px; }
+  .ch .m { font:500 11.5px/18px "JetBrains Mono"; color:var(--muted); margin-top:4px; }
+  .card { background:#fff; border-radius:12px; padding:12px; box-shadow:0 1px 2px rgba(7,59,76,.06); }
+  .card .cn { font-weight:600; font-size:14px; line-height:19px; }
+  .card .cp { font-size:12.5px; color:var(--muted); min-height:18px; }
+  .card .money { display:flex; flex-wrap:wrap; gap:2px 8px; justify-content:space-between; font:500 12px "JetBrains Mono"; margin-top:8px; }
+  .card .money .o { color:#C9254D; }
+  .card .used { height:4px; background:#EEF2F3; border-radius:2px; margin-top:6px; overflow:hidden; }
+  .card .used i { display:block; height:100%; border-radius:2px; }
+  .card .cf { display:flex; justify-content:space-between; align-items:center; margin-top:10px; font:500 11.5px "JetBrains Mono"; color:var(--muted); }
+  .card .badges { display:flex; gap:4px; margin-top:8px; flex-wrap:wrap; }
+  .card.drag { transform:rotate(-2deg); box-shadow:0 14px 28px rgba(7,59,76,.18); }
+  .ghost { height:64px; border-radius:12px; border:2px dashed rgba(7,59,76,.22); }
+  .add { font-size:13px; color:var(--muted); font-weight:500; padding:6px 4px; }
+</style>
+</head>
+<body>
+<div class="caption">Mockup A · Midnight sidebar · Dashboard</div>
+<div class="frame">
+  <aside class="side" id="side1"></aside>
+  <main class="main">
+    <div class="top">
+      <div><h1>Dashboard</h1><div class="sub">Sunday 20 December 2026</div></div>
+      <div class="who" id="who1"></div>
+    </div>
+    <div class="grid">
+      <div class="panel kpi" style="grid-column:span 3"><div class="lab">Chores due today</div><div class="val" id="k1"></div><div class="note">Still to do, whole household</div></div>
+      <div class="panel kpi alert" style="grid-column:span 3"><div class="lab">Overdue chores</div><div class="val" id="k2"></div><div class="note" id="k2n"></div></div>
+      <div class="panel kpi" style="grid-column:span 3"><div class="lab">Projects on time</div><div class="val" id="k3"></div><div class="note" id="k3n"></div></div>
+      <div class="panel kpi alert" style="grid-column:span 3"><div class="lab">Late projects</div><div class="val" id="k4"></div><div class="note">Past their finish date</div></div>
+
+      <div class="panel" style="grid-column:span 6"><h2>Chores due <span>overdue and today</span></h2><div id="cdue"></div></div>
+      <div class="panel" style="grid-column:span 6"><h2>Projects due <span>late and next 30 days</span></h2><div id="pdue"></div></div>
+
+      <div class="panel" style="grid-column:span 6"><h2>Chores this week <span id="cwk"></span></h2><div id="chores"></div></div>
+      <div class="panel" style="grid-column:span 6"><h2>Projects by stage <span>number of projects</span></h2><div class="funnel" id="funnel"></div></div>
+
+      <div class="panel" style="grid-column:span 4"><h2>Follow-ups <span>overdue and next 7 days</span></h2><div class="list" id="fu"></div></div>
+      <div class="panel" style="grid-column:span 4"><h2>Projects finished <span>by month</span></h2><div id="bars"></div></div>
+      <div class="panel" style="grid-column:span 4"><h2>Recent activity</h2><div class="list" id="act"></div></div>
+    </div>
+  </main>
+</div>
+
+<div class="caption">Mockup A · Midnight sidebar · Pipeline</div>
+<div class="frame">
+  <aside class="side" id="side2"></aside>
+  <main class="main">
+    <div class="top">
+      <div><h1>Pipeline</h1><div class="sub">Drag a card to change its stage</div></div>
+      <div class="who" id="who2"></div>
+    </div>
+    <div class="sum">
+      <div>Open projects<b>14</b></div><div>Budget<b>€41,950</b></div><div>Actual cost<b>€18,980</b></div>
+      <span class="btn">+ Add project</span>
+    </div>
+    <div class="board" id="board"></div>
+  </main>
+</div>
+
+<script src="shared.js"></script>
+<script>
+// Dashboard-only sample data. Today is Sunday 20 December 2026.
+const CHORES_DUE = [
+  { name: "Tidy the bedroom", repeat: "Weekly on Fri", who: 2, days: -2 },
+  { name: "Vacuum the living room", repeat: "Weekly on Sat", who: 2, days: -1 },
+  { name: "Water the plants", repeat: "Weekly on Wed, Sat", who: 0, days: -1 },
+  { name: "Empty the dishwasher", repeat: "Every day", who: 3, days: -1 },
+  { name: "Wash the dishes", repeat: "Every day", who: 1, days: 0 },
+  { name: "Change the sheets", repeat: "Weekly on Sun", who: 1, days: 0 },
+  { name: "Cook Sunday lunch", repeat: "Weekly on Sun", who: 0, days: 0 },
+  { name: "Feed the cat", repeat: "Every day", who: 3, days: 0 },
+];
+const DUE_IN = { "Gutter cleaning": -10, "Rewire upstairs": -6, "Living room paint": 14, "Replace kitchen tap": 19, "Garden irrigation": 21, "New boiler": 26 };
+const side = (active) => `<div class="brand"><b></b>Accountable</div>` +
+  NAV.map((n, i) => `<div class="nav ${i === active ? "on" : ""}">${navIcon(i)}${n[0]}${i === 0 ? '<span class="badge">3</span>' : ""}</div>`).join("") +
+  `<div class="foot">Home network · 192.168.1.20</div>`;
+side1.innerHTML = side(1); side2.innerHTML = side(4);
+const who = `${avatar(1, 32)}Laura<a>Switch</a>`;
+who1.innerHTML = who; who2.innerHTML = who;
+
+const openProjects = ["Idea", "Quoted", "Planned", "In progress"].flatMap(s => DATA.cards[s].map(c => ({ ...c, stage: s })));
+const late = openProjects.filter(c => c.late).length, noDate = openProjects.filter(c => !c.date).length;
+const onTime = openProjects.length - late - noDate;
+const overdueChores = CHORES_DUE.filter(c => c.days < 0), todayChores = CHORES_DUE.filter(c => c.days === 0);
+k1.textContent = todayChores.length;
+k2.textContent = overdueChores.length; k2n.textContent = `Oldest is ${-Math.min(...CHORES_DUE.map(c => c.days))} days overdue`;
+k3.textContent = onTime; k3n.textContent = `of ${openProjects.length} open, ${noDate} with no date`;
+k4.textContent = late;
+
+const plural = (n) => `${n} day${n === 1 ? "" : "s"}`;
+const group = (title, rows) => `<div class="gh">${title}</div><div class="list">${rows.join("")}</div>`;
+const choreRow = c => `<div class="li"><span class="tickbtn"></span><div><div class="t">${c.name}</div><div class="s">${avatar(c.who, 18)} ${DATA.members[c.who].name} · ${c.repeat}</div></div><span class="when ${c.days < 0 ? "od" : ""}">${c.days < 0 ? plural(-c.days) + " overdue" : "Today"}</span></div>`;
+cdue.innerHTML = group("Overdue", overdueChores.map(choreRow)) + group("Today", todayChores.map(choreRow));
+
+const dueProjects = openProjects.filter(c => c.name in DUE_IN).map(c => ({ ...c, days: DUE_IN[c.name] })).sort((a, b) => a.days - b.days);
+const stageOf = Object.fromEntries(DATA.stages.map(s => [s.name, s]));
+const projectRow = c => `<div class="li"><div><div class="t">${c.name}</div><div class="s">${avatar(c.owner, 18)} ${DATA.members[c.owner].name}${c.provider ? " · " + c.provider : ""}</div></div>
+  <span class="pill stage" style="background:${stageOf[c.stage].color};color:${stageOf[c.stage].text}">${c.stage}</span>
+  <span class="when due ${c.days < 0 ? "od" : ""}">${c.days < 0 ? plural(-c.days) + " late" : "In " + plural(c.days)}<br>${c.date}</span></div>`;
+const seg = (n, bg, fg) => `<span style="flex:${n};background:${bg};color:${fg}">${n}</span>`;
+pdue.innerHTML = `<div class="cb-bar">${seg(onTime, C.sea, C.ink)}${seg(late, C.rasp, "#fff")}${seg(noDate, C.mist, C.ink)}</div>
+  <div class="legend"><i style="background:${C.sea};margin-left:0"></i>On time <i style="background:${C.rasp}"></i>Late <i style="background:${C.mist}"></i>No date</div>` +
+  group("Late", dueProjects.filter(c => c.days < 0).map(projectRow)) + group("Next 30 days", dueProjects.filter(c => c.days >= 0).map(projectRow));
+
+const wk = DATA.chores.reduce((a, c) => ({ on: a.on + c.onTime, all: a.all + c.onTime + c.late + c.overdue }), { on: 0, all: 0 });
+cwk.textContent = `${wk.on} of ${wk.all} done on time`;
+chores.innerHTML = choreBars();
+const fmax = Math.max(...DATA.stages.slice(0, 5).map(s => s.count));
+funnel.innerHTML = DATA.stages.slice(0, 5).map(s => `<div class="fr"><span>${s.name}</span>
+  <div class="bar" style="width:${100 * s.count / fmax}%;background:${s.color};color:${s.text}">${s.count}</div></div>`).join("");
+bars.innerHTML = barChart(DATA.projectsFinished, DATA.months, { w: bars.clientWidth, h: 260, color: C.sea });
+fu.innerHTML = DATA.followUps.slice(0, 5).map(f => `<div class="li"><span class="tickbtn"></span><div><div class="t">${f.text}</div><div class="s">${avatar(f.who, 18)} ${DATA.members[f.who].name} · ${f.about}</div></div><span class="when ${f.overdue ? "od" : ""}">${f.when}</span></div>`).join("");
+const kc = { note: [C.cer, "#E3F1F6"], call: [C.seaT, "#DDF8F0"], email: [C.mariT, "#FFF3D9"], stage: [C.ink, "#E6EDEF"], chore: [C.seaT, "#DDF8F0"] };
+act.innerHTML = DATA.activity.slice(0, 5).map(a => `<div class="li"><span class="ic" style="background:${kc[a.kind][1]}">${icon(a.kind, kc[a.kind][0])}</span><div><div class="t" style="font-weight:400">${a.text}</div><div class="s">${DATA.members[a.who].name} · ${a.when}</div></div></div>`).join("");
+
+board.innerHTML = DATA.stages.map(s => {
+  const cards = DATA.cards[s.name].map((c, i) => {
+    const pct = c.budget ? Math.min(100, c.actual / c.budget * 100) : 0;
+    const drag = s.name === "Quoted" && i === 0;
+    return (drag ? '<div class="ghost"></div>' : "") + `<div class="card ${drag ? "drag" : ""}">
+      <div class="cn">${c.name}</div><div class="cp">${c.provider || "No provider"}</div>
+      ${c.late || c.over ? `<div class="badges">${c.late ? '<span class="pill r">Late</span>' : ""}${c.over ? '<span class="pill r">Over budget</span>' : ""}</div>` : ""}
+      <div class="money"><span>${eur(c.budget)}</span><span class="${c.over ? "o" : ""}">${c.actual ? eur(c.actual) + " spent" : "—"}</span></div>
+      <div class="used"><i style="width:${pct}%;background:${c.over ? C.rasp : C.sea}"></i></div>
+      <div class="cf"><span style="${c.late ? "color:#C9254D" : ""}">${c.date || "No date"}</span>${avatar(c.owner, 24)}</div></div>`;
+  }).join("");
+  const more = s.count > DATA.cards[s.name].length ? `<div class="add">${s.count - DATA.cards[s.name].length} more</div>` : "";
+  return `<div class="col ${s.name === "Done" || s.name === "Dropped" ? "muted" : ""}"><div class="ch"><div class="n"><i style="background:${s.color}"></i>${s.name}<em>${s.count}</em></div>
+    <div class="m">${eur(s.budget)} · ${eur(s.actual)} spent</div></div>${cards}${more}<div class="add">+ Add project</div></div>`;
+}).join("");
+</script>
+</body>
+</html>
